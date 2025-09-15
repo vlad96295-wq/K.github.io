@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Падающие слова + Большое сердце + Кнопки</title>
+<style>
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    max-width: 100vw;
+    max-height: 100vh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+  body {
+    background: #000;
+    font-family: monospace;
+    position: relative;
+    color: white;
+    touch-action: manipulation;
+  }
+  #rotate-screen {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #111;
+    padding: 30px 40px 60px 40px;
+    border-radius: 20px;
+    box-shadow: 0 0 30px #ff1493;
+    text-align: center;
+    max-width: 90vw;
+    user-select: none;
+    z-index: 4000;
+    color: #ff1493;
+    font-size: 24px;
+    font-weight: 700;
+  }
+  #intro-screen, #sosala-screen, #question-container, #confirm-screen, #congrats-screen, #second-screen, #animation-container {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #111;
+    padding: 30px 40px 60px 40px;
+    border-radius: 20px;
+    box-shadow: 0 0 30px #ff1493;
+    text-align: center;
+    max-width: 90vw;
+    user-select: none;
+    z-index: 3000;
+    color: #ff1493;
+    display: none;
+  }
+  #intro-screen, #sosala-screen, #question-container, #confirm-screen, #congrats-screen, #second-screen {
+    width: 90vw;
+    max-width: 400px;
+  }
+  #intro-text, #sosala-text, #question-text, #confirm-text, #congrats-text, #second-screen h1 {
+    font-size: 28px;
+    margin-bottom: 25px;
+    font-weight: 700;
+    text-shadow:
+      0 0 8px #ff66cc,
+      0 0 15px #ff1493;
+  }
+  #typed-text {
+    font-size: 16px;
+    margin-bottom: 20px;
+    min-height: 80px;
+    white-space: pre-wrap;
+    text-align: center;
+  }
+  #buttons, #buttons2, #buttons-sosala, #buttons-confirm, #buttons-congrats {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    position: relative;
+    height: 50px;
+  }
+  #buttons button, #buttons2 button, #buttons-sosala button, #buttons-confirm button, #buttons-congrats button {
+    background: black;
+    border: 2px solid #ff1493;
+    padding: 12px 28px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #ff1493;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    user-select: none;
+  }
+  #buttons button:hover:not(:disabled), 
+  #buttons2 button:hover,
+  #buttons-sosala button:hover:not(:disabled),
+  #buttons-confirm button:hover,
+  #buttons-congrats button:hover {
+    background: #ff1493;
+    color: black;
+  }
+  #buttons-sosala button:disabled {
+    cursor: default;
+    opacity: 0.3;
+  }
+  #message-box {
+    margin-top: 15px;
+    color: #ff69b4;
+    font-size: 18px;
+    font-weight: 600;
+    min-height: 24px;
+    text-shadow:
+      0 0 5px #ff69b4,
+      0 0 10px #ff1493;
+    user-select: none;
+    max-width: 300px;
+    margin-left: auto;
+    margin-right: auto;
+    min-height: 26px;
+    transition: opacity 0.3s ease;
+  }
+  #animation-container {
+    width: 100vw;
+    height: 100vh;
+    overflow: visible;
+    user-select: none;
+    z-index: 1000;
+    background: transparent;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+    transform: translate(-50%, -50%);
+  }
+  #center-text {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 72px;
+    color: #ff1493;
+    font-weight: bold;
+    text-shadow:
+      0 0 10px #ff69b4,
+      0 0 20px #ff1493,
+      0 0 30px #ff69b4;
+    pointer-events: none;
+    user-select: none;
+    font-family: 'Arial Black', Gadget, sans-serif;
+    white-space: nowrap;
+    z-index: 1001;
+    animation: blink 1.5s infinite;
+  }
+  @keyframes blink {
+    0%, 50%, 100% { opacity: 1; }
+    25%, 75% { opacity: 0.2; }
+  }
+  .heart-sticker {
+    position: fixed;
+    width: 32px;
+    height: 30px;
+    pointer-events: none;
+    user-select: none;
+    z-index: 2000;
+    fill: #ff1493;
+    filter: drop-shadow(0 0 4px #ff69b4);
+    will-change: left, top, opacity;
+    transform-origin: center;
+  }
+  .falling-word {
+    position: fixed;
+    color: #ff1493;
+    font-weight: bold;
+    font-size: 14px;
+    font-family: monospace;
+    pointer-events: none;
+    user-select: none;
+    text-shadow: 0 0 5px #ff69b4;
+    will-change: transform;
+  }
+</style>
+</head>
+<body>
+
+<!-- Экран поворота -->
+<div id="rotate-screen">Пожалуйста, переверните телефон горизонтально</div>
+
+<!-- Экран интро -->
+<div id="intro-screen">
+  <div id="intro-text">Привет! Сейчас будет маленькое интро...</div>
+  <button id="start-btn">Начать</button>
+</div>
+
+<!-- Экран "Сосала?" -->
+<div id="sosala-screen">
+  <div id="sosala-text">Сосала?</div>
+  <div id="buttons-sosala">
+    <button id="yes-sosala-btn">Да</button>
+    <button id="no-sosala-btn" disabled>Нет</button>
+  </div>
+  <div id="message-sosala" style="margin-top:15px; color:#ff69b4; font-weight:600;"></div>
+</div>
+
+<!-- Первый экран с вопросом -->
+<div id="question-container">
+  <div id="question-text">Хочешь открыть это?</div>
+  <div id="buttons">
+    <button id="yes-btn">Yes</button>
+    <button id="no-btn">No</button>
+  </div>
+  <div id="message-box"></div>
+</div>
+
+<!-- Экран подтверждения "Точно?" NEW -->
+<div id="confirm-screen">
+  <div id="confirm-text">Точно?</div>
+  <div id="buttons-confirm">
+    <button id="confirm-yes-btn">Да</button>
+    <button id="confirm-no-btn">Нет</button>
+  </div>
+</div>
+
+<!-- Экран поздравления с кнопкой "Продолжить" NEW -->
+<div id="congrats-screen">
+  <div id="congrats-text">Я просто хотел поздравить тебя с...</div>
+  <div id="buttons-congrats">
+    <button id="continue-btn">Продолжить</button>
+  </div>
+</div>
+
+<!-- Второй экран -->
+<div id="second-screen">
+  <h1>Happy Birthday!</h1>
+  <div id="typed-text"></div>
+  <div id="buttons2" style="display:none;">
+    <button id="yes-btn2-1">Yes</button>
+    <button id="yes-btn2-2">Yes</button>
+  </div>
+</div>
+
+<!-- Третий экран с анимацией -->
+<div id="animation-container">
+  <div id="center-text">I LOVE YOU</div>
+</div>
+
+<script>
+// --- Твой исходный код ниже без изменений ---
+const wordsList = [
+  "ты + я",
+  "вместе навсегда",
+  "всегда твой",
+  "ты потрясающая",
+  "сладких снов",
+  "будь моей",
+  "настоящая любовь",
+  "ты дополняешь меня",
+  "всегда и навсегда",
+  "мой ангел",
+  "обнимашки и поцелуи",
+  "бесконечная любовь",
+  "моя дорогая",
+  "ты особенная",
+  "скучаю по тебе",
+  "глаза-сердечки",
+  "обожаю тебя",
+  "моё всё"
+];
+
+const noBtnMessages = [
+  "Кнопка «Нет» сегодня не работает 💖",
+  "Извините, «Нет» отключена сегодня",
+  "«Нет» временно недоступна, попробуй «Да» 😉",
+  "Сегодня только «Да» — выбирай правильно!",
+  "Кнопка «Нет» устала, дай ей отдохнуть",
+  "«Нет» говорит: попробуй «Да» 😘",
+  "Сегодня нет отказам! Только любовь ❤️",
+  "«Нет» не работает, но я верю в тебя!",
+  "Эта кнопка сегодня молчит...",
+  "Попробуй «Да», и всё станет лучше!",
+  "Ты не можешь нажать «Нет» сегодня!",
+  "Попробуй нажать «Да», это важнее!",
+  "Кнопка «Нет» занята любовью к тебе 💕",
+  "Улыбнись и нажми «Да»!",
+  "Отказ сегодня невозможен, только «Да»!",
+  "Кнопка «Нет» в отпуске, выбери «Да»!",
+  "«Нет» временно заблокирована 😄",
+  "Пожалуйста, выбери «Да», я на это надеюсь!",
+  "Нажать «Нет» нельзя — попробуй «Да»!",
+  "Сегодня «Нет» не в моде, только «Да»!",
+  "Кнопка «Нет» молчит, а сердце говорит «Да»!"
+];
+
+const yesBtn = document.getElementById('yes-btn');
+const noBtn = document.getElementById('no-btn');
+const questionContainer = document.getElementById('question-container');
+const confirmScreen = document.getElementById('confirm-screen'); // NEW
+const congratsScreen = document.getElementById('congrats-screen'); // NEW
+const secondScreen = document.getElementById('second-screen');
+const animationContainer = document.getElementById('animation-container');
+const messageBox = document.getElementById('message-box');
+const centerText = document.getElementById('center-text');
+const typedTextEl = document.getElementById('typed-text');
+const buttons2 = document.getElementById('buttons2');
+const yesBtn2_1 = document.getElementById('yes-btn2-1');
+const yesBtn2_2 = document.getElementById('yes-btn2-2');
+const rotateScreen = document.getElementById('rotate-screen');
+
+// NEW:
+const confirmYesBtn = document.getElementById('confirm-yes-btn');
+const confirmNoBtn = document.getElementById('confirm-no-btn');
+const continueBtn = document.getElementById('continue-btn');
+
+let animationStarted = false;
+const fallingElements = [];
+const maxElements = 30;
+let singleHeart = null;
+
+function typeWriter(text, element, speed = 50, callback) {
+  let i = 0;
+  element.textContent = '';
+  function typing() {
+    if (i < text.length) {
+      element.textContent += text.charAt(i);
+      i++;
+      setTimeout(typing, speed);
+    } else if (callback) {
+      callback();
+    }
+  }
+  typing();
+}
+
+function createFallingElement(text) {
+  const el = document.createElement('div');
+  el.classList.add('falling-word');
+  el.textContent = text;
+  el.style.left = Math.random() * window.innerWidth + 'px';
+  el.style.top = '-30px';
+  el.style.opacity = 1;
+  document.body.appendChild(el);
+  return {
+    el,
+    y: -30,
+    x: parseFloat(el.style.left),
+    speed: 3 + Math.random() * 2
+  };
+}
+
+function initFalling() {
+  for(let i = 0; i < maxElements; i++) {
+    const word = wordsList[Math.floor(Math.random() * wordsList.length)];
+    fallingElements.push(createFallingElement(word));
+  }
+}
+
+function animateFalling() {
+  for(let i = fallingElements.length - 1; i >= 0; i--) {
+    let obj = fallingElements[i];
+    obj.y += obj.speed;
+    obj.el.style.top = obj.y + 'px';
+    if(obj.y > window.innerHeight) {
+      obj.el.remove();
+      fallingElements.splice(i, 1);
+      const word = wordsList[Math.floor(Math.random() * wordsList.length)];
+      fallingElements.push(createFallingElement(word));
+    }
+  }
+  if(animationStarted) {
+    requestAnimationFrame(animateFalling);
+  }
+}
+
+function createHeartStickerSVG(x, y) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("class", "heart-sticker");
+  svg.setAttribute("viewBox", "0 0 32 29.6");
+  svg.style.position = 'fixed';
+  svg.style.left = x + 'px';
+  svg.style.top = y + 'px';
+  svg.style.opacity = 1;
+  svg.style.transform = 'scale(1)';
+
+  const path = document.createElementNS(ns, "path");
+  path.setAttribute("d", "M23.6,0c-3.4,0-6.2,2.8-7.6,5.5C14.6,2.8,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,5.3,5.4,9.7,13.6,16.7 c8.2-7,13.6-11.4,13.6-16.7C27.2,3.8,23.4,0,23.6,0z");
+  path.setAttribute("fill", "#ff1493");
+  path.style.filter = "drop-shadow(0 0 4px #ff69b4)";
+
+  svg.appendChild(path);
+  document.body.appendChild(svg);
+
+  return {
+    el: svg,
+    x: x,
+    y: y,
+    opacity: 1,
+    scale: 1,
+    growSpeed: 0.05,
+    fadeSpeed: 0.02
+  };
+}
+
+function animateSingleHeart() {
+  if (!singleHeart) return;
+
+  singleHeart.scale += singleHeart.growSpeed;
+  singleHeart.opacity -= singleHeart.fadeSpeed;
+
+  if (singleHeart.opacity <= 0) {
+    singleHeart.el.remove();
+    singleHeart = null;
+    return;
+  }
+
+  singleHeart.el.style.transform = `scale(${singleHeart.scale})`;
+  singleHeart.el.style.opacity = singleHeart.opacity;
+
+  requestAnimationFrame(animateSingleHeart);
+}
+
+// --- ИНТРО И "СОСАЛА?" ---
+
+const introScreen = document.getElementById('intro-screen');
+const startBtn = document.getElementById('start-btn');
+
+const sosalaScreen = document.getElementById('sosala-screen');
+const yesSosalaBtn = document.getElementById('yes-sosala-btn');
+const noSosalaBtn = document.getElementById('no-sosala-btn');
+const messageSosala = document.getElementById('message-sosala');
+
+startBtn.onclick = () => {
+  introScreen.style.display = 'none';
+  sosalaScreen.style.display = 'block';
+  messageSosala.textContent = '';
+};
+
+yesSosalaBtn.onclick = () => {
+  messageSosala.textContent = "я не специально)))))";
+  setTimeout(() => {
+    sosalaScreen.style.display = 'none';
+    questionContainer.style.display = 'block';
+  }, 2500);
+};
+
+noSosalaBtn.onclick = () => {
+  // отключена
+};
+
+// --- ОСНОВНОЙ ВОПРОС ---
+
+yesBtn.onclick = () => {
+  // Скрываем первый вопрос
+  questionContainer.style.display = 'none';
+  // Показываем экран подтверждения "Точно?"
+  confirmScreen.style.display = 'block';
+};
+
+noBtn.onclick = () => {
+  const msg = noBtnMessages[Math.floor(Math.random() * noBtnMessages.length)];
+  messageBox.textContent = msg;
+  messageBox.style.opacity = '1';
+  setTimeout(() => {
+    messageBox.style.transition = 'opacity 2s ease-out';
+    messageBox.style.opacity = '0';
+  }, 3000);
+  setTimeout(() => {
+    messageBox.style.transition = '';
+    messageBox.textContent = '';
+    messageBox.style.opacity = '1';
+  }, 5000);
+};
+
+// --- ПОДТВЕРЖДЕНИЕ "ТОЧНО?" ---
+
+confirmYesBtn.onclick = () => {
+  confirmScreen.style.display = 'none';
+  congratsScreen.style.display = 'block';
+};
+
+confirmNoBtn.onclick = () => {
+  confirmScreen.style.display = 'none';
+  questionContainer.style.display = 'block';
+};
+
+// --- ЭКРАН ПОЗДРАВЛЕНИЯ ---
+
+continueBtn.onclick = () => {
+  congratsScreen.style.display = 'none';
+  secondScreen.style.display = 'block';
+  buttons2.style.display = 'none';
+
+  const textToType = `Ты самая прекрасная девушка которую я знаю. Хочу чтобы ты была всегда счастлива и так прекрасна как сейчас. Ты очень любима и восхитительная. Ты вдохновляешь, окрыляешь, делаешь этот мир ярче просто своим присутствием. Я благодарен судьбе за то, что ты есть в моей жизни. Пусть каждый твой день будет наполнен радостью, спокойствием и любовью, ведь ты этого по-настоящему достойна. Ты принцесса. Я люблю тебя.`;
+
+  typeWriter(textToType, typedTextEl, 40, () => {
+    buttons2.style.display = 'flex';
+  });
+};
+
+// --- Кнопки на втором экране как было ---
+
+yesBtn2_1.onclick = yesBtn2_2.onclick = () => {
+  secondScreen.style.display = 'none';
+  animationContainer.style.display = 'block';
+  animationStarted = true;
+  initFalling();
+  animateFalling();
+};
+
+function handlePointerEvent(e) {
+  if(!animationStarted) return;
+
+  let x, y;
+  if(e.type === 'touchstart') {
+    const touch = e.touches[0];
+    x = touch.clientX;
+    y = touch.clientY;
+  } else {
+    x = e.clientX;
+    y = e.clientY;
+  }
+
+  if (singleHeart) {
+    singleHeart.el.remove();
+    singleHeart = null;
+  }
+
+  singleHeart = createHeartStickerSVG(x - 16, y - 15);
+  animateSingleHeart();
+
+  e.preventDefault();
+}
+
+window.addEventListener('click', handlePointerEvent);
+window.addEventListener('touchstart', handlePointerEvent, {passive: false});
+
+// Показываем экран с инструкцией 5 секунд, затем интро
+window.onload = () => {
+  rotateScreen.style.display = 'block';
+  introScreen.style.display = 'none';
+  sosalaScreen.style.display = 'none';
+  questionContainer.style.display = 'none';
+  confirmScreen.style.display = 'none';
+  congratsScreen.style.display = 'none';
+  secondScreen.style.display = 'none';
+  animationContainer.style.display = 'none';
+
+  setTimeout(() => {
+    rotateScreen.style.display = 'none';
+    introScreen.style.display = 'block';
+  }, 5000);
+};
+</script>
+
+</body>
+</html>
